@@ -22,6 +22,12 @@ jobs:
             Expand-Archive $file -DestinationPath 'Türkçe Test'
             Write-Host "Verified $file"
           }
+      - name: Install Vulkan loader on GPU-less VM
+        run: |
+          $v='1.4.357.0'
+          curl.exe -fLs "https://sdk.lunarg.com/sdk/download/$v/windows/vulkansdk-windows-X64-$v.exe" -o "$env:RUNNER_TEMP/vk.exe"
+          Start-Process "$env:RUNNER_TEMP/vk.exe" -ArgumentList '--accept-licenses --default-answer --confirm-command install' -Wait
+          if (!(Test-Path C:\Windows\System32\vulkan-1.dll)) {throw 'No Vulkan loader'}
       - name: Check private model digest
         env:
           MODEL_LINK: ${{ secrets.RC1_VM_Q5_48955 }}
@@ -32,11 +38,11 @@ jobs:
           if ((Get-FileHash model.gguf).Hash -ne '9a3a93a15acaf2b5dc0a2731176ae1b7057538e0e691ac86bed0890226559c74') {throw 'Bad model'}
           Write-Host 'Q5 verified'
       - name: Test packaged BAT, web UI and chat
-        if: always() && !cancelled()
         run: |
           $env:SERO_NO_BROWSER='1'
+          $env:SERO_CPU='1'
           $bad=0
-          foreach($kind in 'CUDA','Vulkan') {
+          foreach($kind in 'Vulkan') {
             Write-Host "Testing $kind"
             $root=Resolve-Path "Türkçe Test/Sero-Bilge-Windows-$kind"
             Push-Location $root
