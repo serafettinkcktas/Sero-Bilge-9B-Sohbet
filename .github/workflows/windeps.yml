@@ -1,0 +1,25 @@
+name: Windows dependencies
+on: workflow_dispatch
+permissions: {contents: write}
+jobs:
+  check:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.1.0-rc.1 -R $env:GITHUB_REPOSITORY -p 'Sero-Bilge-Windows-*'
+          $dump=(Get-ChildItem 'C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe' | Select-Object -Last 1).FullName
+          foreach($f in Get-ChildItem *.zip){
+            Expand-Archive $f -DestinationPath .
+            Push-Location $f.BaseName
+            Write-Host $f.BaseName
+            foreach ($line in (& $dump /dependents llama-server.exe)) {
+              if ($line.Trim() -match '\.dll$') {
+                $name=$line.Trim()
+                if ($name -notmatch '^(api-|ext-)') {Write-Host "$name local=$(Test-Path $name) system=$(Test-Path C:\Windows\System32\$name)"}
+              }
+            }
+            Pop-Location
+          }
