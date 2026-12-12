@@ -6,6 +6,12 @@
 
 Türkçe sohbet için iki aşamalı LoRA deneyinin eğitim betikleri, istem biçimi, uyumluluk yaması ve seçili ölçüm araçları. Burada ağırlık, erişim anahtarı, üçüncü taraf eğitim metni veya kullanıcı sohbet geçmişi yoktur. Deney tam bit düzeyinde tekrarlanamaz: sohbet veri revizyonları başlangıçta sabitlenmedi, sentetik üretim ve kayan nokta sonuçları değişebilir. Kod ve testler yapay zekâ ajanlarının yardımıyla hazırlanmıştır.
 
+## Hazır çalıştırma
+
+[Kurulum ve donanım seçimi](launcher/KULLANIM.md) · [Paketler (yayımlandığında)](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases)
+
+Arşivi çıkarın. Windows'ta `Baslat.bat`, Linux'ta `bash baslat.sh`. Enter ile Q5_K_M seçilir. Başlatıcı yalnız seçilen GGUF'u indirir ve SHA-256 doğrulamasından sonra tarayıcıyı açar. Özel depo aşamasında yetkili kullanıcı dosyayı `gguf/` altına elle yerleştirmelidir.
+
 ## Eğitim
 
 Python 3.13, PyTorch, Transformers, Accelerate, PEFT, Datasets, Requests ve SentencePiece kullanır. Taban erişimini kendi hesabınızla önceden sağlayın. Çalışma alanı `/content` olan GPU ortamı içindir. Gizli anahtarları koda yazmayın. Komutlar büyük model indirir ve eğitim GPU zamanı kullanır.

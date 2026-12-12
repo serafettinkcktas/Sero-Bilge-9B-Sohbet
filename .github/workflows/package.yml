@@ -1,0 +1,57 @@
+name: Private launcher draft
+on: workflow_dispatch
+permissions: {contents: read, actions: read}
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - uses: actions/setup-go@v6
+        with: {go-version: '1.25.x', cache: false}
+      - run: cd launcher; go test -v ./...
+  pack:
+    needs: windows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - uses: actions/setup-go@v6
+        with: {go-version: '1.25.x', cache: false}
+      - name: Verify private target and runtime revision
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          test "$(gh repo view --json visibility --jq .visibility)" = PRIVATE
+          test "$(gh run view 48950650135 --json headSha --jq .headSha)" = 257eada70cf5498c514925ad873d0db68cf70f00
+          gh run download 48950650135 -D runtimes
+          find runtimes -type f
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y libvulkan1
+          mkdir cuda-notices
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, urllib.request, zipfile
+          for lib,v,h in [('cuda_cudart','12.4.127','6a1c32e68ee1a95ca17334691ff9ad1ffe7f352c24a083d55e4c96b8063b2bcb'),('libcublas','12.4.5.8','698140f12da055a3709eee2e022fcfe7bc8edf31f30115e3f7a5c877a9491de5')]:
+              url=f'https://developer.download.nvidia.com/compute/cuda/redist/{lib}/windows-x86_64/{lib}-windows-x86_64-{v}-archive.zip'
+              urllib.request.urlretrieve(url,'nv.zip')
+              with open('nv.zip','rb') as f: assert hashlib.file_digest(f,'sha256').hexdigest()==h
+              with zipfile.ZipFile('nv.zip') as z:
+                  for n in z.namelist():
+                      fn=Path(n).name
+                      if fn.lower().startswith(('license','eula')) and not n.endswith('/'):
+                          Path('cuda-notices',lib+'-'+fn+'.txt').write_bytes(z.read(n))
+                      if fn.endswith('.dll') and fn.startswith(('cudart64','cublas64','cublasLt64')):
+                          Path('runtimes/Windows-CUDA',fn).write_bytes(z.read(n))
+          PY
+          (cd launcher && go test -race ./...)
+          python launcher/pack.py
+          (cd dist && sha256sum -c SHA256SUMS)
+      - name: Create draft only
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          test "$(gh repo view --json visibility --jq .visibility)" = PRIVATE
+          gh release create v0.1.0-rc.1 --draft --prerelease --target "$GITHUB_SHA" --title 'Sero-Bilge-9B-Sohbet · hazır çalıştırma RC1' -F launcher/KULLANIM.md dist/*.zip dist/SHA256SUMS
+          gh release view v0.1.0-rc.1 --json isDraft,assets --jq '[.isDraft,.assets[].name]'
