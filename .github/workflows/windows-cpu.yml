@@ -45,32 +45,4 @@ jobs:
           retention-days: 7
       - name: Run BAT and anonymous Q4 download on CPU
         timeout-minutes: 18
-        run: |
-          $env:SERO_NO_BROWSER='1'
-          Set-Location 'Türkçe Test/Sero-Bilge-Windows-CPU'
-          & .\llama-server.exe --version
-          if ($LASTEXITCODE) {throw 'Engine failed'}
-          Set-Content -Encoding ascii input.txt '1'
-          $p=Start-Process cmd.exe -ArgumentList '/d /c "Baslat.bat < input.txt > out.txt 2> err.txt"' -WorkingDirectory $PWD.Path -PassThru
-          try {
-            $ready=$false
-            for($i=0;$i -lt 280;$i++) {
-              Start-Sleep 3
-              if ($p.HasExited) {break}
-              if (!(Test-Path 'gguf/Sero-Bilge-9B-Sohbet-Q4_K_M.gguf')) {continue}
-              try {if ((Invoke-RestMethod http://127.0.0.1:8181/health -TimeoutSec 2).status -eq 'ok') {$ready=$true;break}}catch{}
-            }
-            if (!$ready) {throw 'No server'}
-            if ((Get-FileHash gguf/Sero-Bilge-9B-Sohbet-Q4_K_M.gguf).Hash -ne 'f8d369c603d483bc74cdc66c776c0d8663439e956d83a149a6d609e0303d9633') {throw 'Q4 hash'}
-            $ui=Invoke-WebRequest http://127.0.0.1:8181/ -TimeoutSec 12
-            Write-Host "Q4 verified UI $($ui.StatusCode) bytes $($ui.RawContentLength)"
-            $body=@{messages=@(@{role='user';content='İstanbul hangi ülkededir? Yalnızca ülke adını yaz.'});max_tokens=32} | ConvertTo-Json -Depth 5
-            $r=Invoke-RestMethod http://127.0.0.1:8181/v1/chat/completions -Method Post -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 150
-            $r.choices[0] | ConvertTo-Json
-            if ($r.choices[0].finish_reason -ne 'stop' -or !$r.choices[0].message.content) {throw 'Empty or truncated answer'}
-            Write-Host 'CPU PASS'
-          } finally {
-            Get-Content out.txt -Tail 5 | ForEach-Object {$_.Substring([Math]::Max(0,$_.Length-180))}
-            Get-Content err.txt -Tail 8
-            if(!$p.HasExited){taskkill /PID $p.Id /T /F | Out-Null}
-          }
+        run: python -X utf8 -u launcher/windows_check.py
