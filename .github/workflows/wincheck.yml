@@ -1,0 +1,73 @@
+name: Windows RC1 smoke
+on: workflow_dispatch
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - name: Fetch exact draft archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ((gh repo view $env:GITHUB_REPOSITORY --json visibility --jq .visibility) -ne 'PRIVATE') {throw 'Private only'}
+          gh release download v0.1.0-rc.1 -R $env:GITHUB_REPOSITORY -p 'Sero-Bilge-Windows-*' -p SHA256SUMS
+          if ($LASTEXITCODE) {throw 'Draft download failed'}
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version
+          Get-CimInstance Win32_VideoController | Select-Object Name
+          foreach($line in (Get-Content SHA256SUMS | Where-Object {$_ -match 'Windows'})) {
+            $hash,$file=$line -split '  '
+            if ((Get-FileHash $file).Hash -ne $hash) {throw 'checksum'}
+            Expand-Archive $file -DestinationPath 'Türkçe Test'
+            Write-Host "Verified $file"
+          }
+      - name: Check private model digest
+        env:
+          MODEL_LINK: ${{ secrets.RC1_VM_Q5_48955 }}
+        run: |
+          if (!$env:MODEL_LINK) {throw 'No model link'}
+          curl.exe -fs --retry 2 --max-time 480 -o model.gguf "$env:MODEL_LINK"
+          if ($LASTEXITCODE) {throw 'Private download failed'}
+          if ((Get-FileHash model.gguf).Hash -ne '9a3a93a15acaf2b5dc0a2731176ae1b7057538e0e691ac86bed0890226559c74') {throw 'Bad model'}
+          Write-Host 'Q5 verified'
+      - name: Test packaged BAT, web UI and chat
+        if: always() && !cancelled()
+        run: |
+          $env:SERO_NO_BROWSER='1'
+          $bad=0
+          foreach($kind in 'CUDA','Vulkan') {
+            Write-Host "Testing $kind"
+            $root=Resolve-Path "Türkçe Test/Sero-Bilge-Windows-$kind"
+            Push-Location $root
+            try {
+              Get-ChildItem *.dll | ForEach-Object {Write-Host $_.Name}
+              & .\llama-server.exe --version
+              Write-Host "Engine exit $LASTEXITCODE"
+              & .\llama-server.exe --list-devices
+              Write-Host "Devices exit $LASTEXITCODE"
+              New-Item -ItemType Directory gguf | Out-Null
+              if (Test-Path ../../model.gguf) {New-Item -ItemType HardLink -Path gguf/Sero-Bilge-9B-Sohbet-Q5_K_M.gguf -Target (Resolve-Path ../../model.gguf) | Out-Null}
+              Set-Content -Encoding ascii input.txt '2'
+              $p=Start-Process cmd.exe -ArgumentList '/d /c Baslat.bat' -WorkingDirectory $root -RedirectStandardInput input.txt -RedirectStandardOutput out.txt -RedirectStandardError err.txt -PassThru
+              $ready=$false
+              for($i=0;$i -lt 120;$i++) {
+                Start-Sleep 1
+                if ($p.HasExited) {break}
+                try {if ((Invoke-RestMethod http://127.0.0.1:8181/health -TimeoutSec 2).status -eq 'ok') {$ready=$true;break}}catch{}
+              }
+              if (!$ready) {throw 'No healthy server'}
+              $ui=Invoke-WebRequest http://127.0.0.1:8181/ -TimeoutSec 10
+              Write-Host "UI $($ui.StatusCode) bytes $($ui.RawContentLength)"
+              $body=@{messages=@(@{role='user';content='İstanbul hangi ülkededir? Yalnızca ülke adını yaz.'});max_tokens=20} | ConvertTo-Json -Depth 5
+              $result=Invoke-RestMethod http://127.0.0.1:8181/v1/chat/completions -Method Post -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 120
+              $result.choices[0] | ConvertTo-Json
+              if ($result.choices[0].message.content.Trim() -ne 'Türkiye' -or $result.choices[0].finish_reason -ne 'stop') {throw 'Wrong answer'}
+              Write-Host "$kind PASS"
+            }catch{Write-Host $_; $bad++}finally{
+              Get-Content out.txt -Tail 8 -ErrorAction SilentlyContinue
+              Get-Content err.txt -Tail 8 -ErrorAction SilentlyContinue
+              if($p -and !$p.HasExited){taskkill /PID $p.Id /T /F | Out-Null}
+              Pop-Location
+            }
+          }
+          exit $bad
