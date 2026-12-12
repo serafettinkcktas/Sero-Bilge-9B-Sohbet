@@ -1,0 +1,76 @@
+name: Windows CPU standalone
+on: workflow_dispatch
+permissions: {contents: read}
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v6
+        with:
+          repository: ggml-org/llama.cpp
+          ref: 7bc939427c7bb76d770e90d944790db5bc3eabfd
+          path: runtime
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with: {go-version: '1.25.x', cache: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.12'}
+      - run: git -C runtime apply ../compat/bilge.patch
+      - name: Build without GPU loaders or OpenMP runtime
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          cmake -S runtime -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_DEFAULT_CMP0091=NEW -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_AVX512=OFF -DGGML_CUDA=OFF -DGGML_VULKAN=OFF -DGGML_OPENMP=OFF -DLLAMA_OPENSSL=OFF -DBUILD_SHARED_LIBS=OFF || exit /b 1
+          cmake --build build --target llama-server -j 3 || exit /b 1
+          mkdir runtimes\Windows-CPU
+          copy build\bin\llama-server.exe runtimes\Windows-CPU\
+          dumpbin /dependents build\bin\llama-server.exe > deps.txt
+          type deps.txt
+      - name: Package and validate
+        run: |
+          if (Select-String -Path deps.txt -Pattern 'nvcuda|cublas|cudart|vulkan-1|vcomp') {throw 'Unexpected dependency'}
+          go -C launcher test ./...
+          if ($LASTEXITCODE) {throw 'Go tests failed'}
+          python -c "from launcher.pack import package,P; h=package('Windows-CPU'); print(h); P('dist/Sero-Bilge-Windows-CPU.zip.sha256').write_text(h,encoding='ascii')"
+          if ($LASTEXITCODE) {throw 'Package failed'}
+          Expand-Archive dist/Sero-Bilge-Windows-CPU.zip -DestinationPath 'Türkçe Test'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-CPU
+          path: dist/*.zip*
+          if-no-files-found: error
+          retention-days: 7
+      - name: Run BAT and anonymous Q4 download on CPU
+        timeout-minutes: 18
+        run: |
+          $env:SERO_NO_BROWSER='1'
+          Set-Location 'Türkçe Test/Sero-Bilge-Windows-CPU'
+          & .\llama-server.exe --version
+          if ($LASTEXITCODE) {throw 'Engine failed'}
+          Set-Content -Encoding ascii input.txt '1'
+          $p=Start-Process cmd.exe -ArgumentList '/d /c Baslat.bat' -WorkingDirectory $PWD.Path -RedirectStandardInput input.txt -RedirectStandardOutput out.txt -RedirectStandardError err.txt -PassThru
+          try {
+            $ready=$false
+            for($i=0;$i -lt 280;$i++) {
+              Start-Sleep 3
+              if ($p.HasExited) {break}
+              if (!(Test-Path 'gguf/Sero-Bilge-9B-Sohbet-Q4_K_M.gguf')) {continue}
+              try {if ((Invoke-RestMethod http://127.0.0.1:8181/health -TimeoutSec 2).status -eq 'ok') {$ready=$true;break}}catch{}
+            }
+            if (!$ready) {throw 'No server'}
+            if ((Get-FileHash gguf/Sero-Bilge-9B-Sohbet-Q4_K_M.gguf).Hash -ne 'f8d369c603d483bc74cdc66c776c0d8663439e956d83a149a6d609e0303d9633') {throw 'Q4 hash'}
+            $ui=Invoke-WebRequest http://127.0.0.1:8181/ -TimeoutSec 12
+            Write-Host "Q4 verified UI $($ui.StatusCode) bytes $($ui.RawContentLength)"
+            $body=@{messages=@(@{role='user';content='İstanbul hangi ülkededir? Yalnızca ülke adını yaz.'});max_tokens=32} | ConvertTo-Json -Depth 5
+            $r=Invoke-RestMethod http://127.0.0.1:8181/v1/chat/completions -Method Post -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 150
+            $r.choices[0] | ConvertTo-Json
+            if ($r.choices[0].finish_reason -ne 'stop' -or !$r.choices[0].message.content) {throw 'Empty or truncated answer'}
+            Write-Host 'CPU PASS'
+          } finally {
+            Get-Content out.txt -Tail 5 | ForEach-Object {$_.Substring([Math]::Max(0,$_.Length-180))}
+            Get-Content err.txt -Tail 8
+            if(!$p.HasExited){taskkill /PID $p.Id /T /F | Out-Null}
+          }

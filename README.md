@@ -8,9 +8,9 @@ Türkçe sohbet için iki aşamalı LoRA deneyinin eğitim betikleri, istem biç
 
 ## Hazır çalıştırma
 
-[Kurulum ve donanım seçimi](launcher/KULLANIM.md) · [Paketler (yayımlandığında)](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases)
+[Kurulum ve donanım seçimi](launcher/KULLANIM.md) · [Paketler](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases)
 
-Arşivi çıkarın. Windows'ta `Baslat.bat`, Linux'ta `bash baslat.sh`. Enter ile Q5_K_M seçilir. Başlatıcı yalnız seçilen GGUF'u indirir ve SHA-256 doğrulamasından sonra tarayıcıyı açar. Özel depo aşamasında yetkili kullanıcı dosyayı `gguf/` altına elle yerleştirmelidir.
+Arşivi çıkarın. Windows'ta `Baslat.bat`, Linux'ta `bash baslat.sh`. Enter ile Q5_K_M seçilir. Başlatıcı yalnız seçilen GGUF'u indirir ve SHA-256 doğrulamasından sonra tarayıcıyı açar. Hesap gerekmez. CPU için 1 (Q4_K_M) ile başlayın.
 
 ## Eğitim
 
