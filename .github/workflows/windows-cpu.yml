@@ -51,7 +51,7 @@ jobs:
           & .\llama-server.exe --version
           if ($LASTEXITCODE) {throw 'Engine failed'}
           Set-Content -Encoding ascii input.txt '1'
-          $p=Start-Process cmd.exe -ArgumentList '/d /c Baslat.bat' -WorkingDirectory $PWD.Path -RedirectStandardInput input.txt -RedirectStandardOutput out.txt -RedirectStandardError err.txt -PassThru
+          $p=Start-Process cmd.exe -ArgumentList '/d /c "Baslat.bat < input.txt > out.txt 2> err.txt"' -WorkingDirectory $PWD.Path -PassThru
           try {
             $ready=$false
             for($i=0;$i -lt 280;$i++) {
