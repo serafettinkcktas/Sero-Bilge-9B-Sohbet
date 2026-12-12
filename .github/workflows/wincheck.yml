@@ -1,6 +1,7 @@
 name: Windows RC1 smoke
 on: workflow_dispatch
-permissions: {contents: read}
+# GitHub requires write-level visibility to read unpublished drafts.
+permissions: {contents: write}
 jobs:
   test:
     runs-on: windows-2022
