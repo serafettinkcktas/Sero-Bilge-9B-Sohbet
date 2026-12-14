@@ -1,16 +1,87 @@
-# Sero-Bilge-9B-Sohbet • v0.1 Experimental
+# Sero-Bilge-9B-Sohbet
+
+Bilge ile kendi bilgisayarında Türkçe sohbet edebilirsin. Hesap açmana veya kod yazmana gerek yok. İlk indirmeden sonra aynı modeli internetsiz de kullanabilirsin.
+
+**[Windows için indir](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases/download/v0.1.0-rc.1/Sero-Bilge-Windows-CPU.zip) · [Linux için indir](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases/download/v0.1.0-rc.1/Sero-Bilge-Linux-CPU.zip)**
+
+[Built with Bilge — Bilge ile geliştirilmiştir](https://bilge.gov.tr/license) · TÜBİTAK BİLGEM’in Bilge-9B modeli üzerine kurulmuş bağımsız, deneysel bir çalışmadır. Resmî TÜBİTAK sürümü değildir.
+
+![Bilge’nin tarayıcıda açık sohbet ekranı](docs/gorseller/sohbet.png)
+
+## 1. Bilgisayarına uygun dosyayı indir
+
+Yukarıdaki iki bağlantıdan **yalnızca birine** tıkla. Windows kullanıyorsan **Windows için indir** bağlantısını seç. İnen `.zip` dosyası küçük bir başlangıç paketi. Bilge’nin kendisi 3. adımda inecek. GitHub’daki yeşil **Code** düğmesine basmana gerek yok.
+
+- **Başlamadan önce:** İnternet bağlantın olsun. En küçük model 5,53 GB. Bilgisayarında bundan biraz daha fazla boş yer bırak. Dosya boyutu ile çalışırken gereken bellek (RAM) farklıdır.
+- **Hangi bilgisayar?** Bu bağlantılar modern, 64 bit Intel veya AMD işlemcili (AVX2) bilgisayarlar içindir. Ayrı ekran kartı gerekmez. Telefon ve Mac için hazır paket yok.
+
+## 2. ZIP dosyasını aç ve Bilge’yi başlat
+
+**Windows**
+
+1. **İndirilenler** klasörünü aç. `Sero-Bilge-Windows-CPU.zip` dosyasına sağ tıkla.
+2. **Tümünü ayıkla** → **Ayıkla** seçeneğine tıkla. Dosyayı doğrudan ZIP’in içinden çalıştırma.
+3. Açılan klasörde `Sero-Bilge-Windows-CPU` klasörüne gir. **`Baslat.bat`** dosyasına çift tıkla. Windows dosya uzantılarını gizliyorsa adı **Baslat** görünebilir.
+
+**Linux**
+
+ZIP’i çıkar. `baslat.sh` dosyasının bulunduğu klasöre gir. Boş bir yere sağ tıkla, **Terminalde Aç** seçeneğini seç. Şunu yazıp **Enter** tuşuna bas:
+
+```bash
+bash baslat.sh
+```
+
+## 3. 1 yaz ve Enter’a bas
+
+Açılan pencerede **`Seçim [2]:`** yazısını bul. Klavyeden **1** yaz, sonra **Enter**’a bas. Böylece en küçük modeli indirirsin. Hiçbir şey yazmadan Enter’a basarsan daha büyük olan ikinci model iner.
+
+![Seçim menüsü örneği: 1 ile 5,53 GB boyutundaki Q4_K_M seçilir](docs/gorseller/secim.png)
+
+İndirme bitince program dosyayı kontrol eder. **Bu pencereyi açık bırak.** Bilge hazır olunca sohbet sayfası tarayıcında açılır.
+
+## 4. İlk mesajını gönder
+
+**Type a message...** yazan kutuya tıkla, aşağıdaki soruyu yaz ve **Enter**’a bas. Yanıtın gelmesi özellikle işlemciyle çalışırken biraz sürebilir.
+
+> Gökkuşağı nasıl oluşur? İki kısa cümleyle anlat.
+
+![Göndermeden önce örnek sorunun yazıldığı mesaj kutusu](docs/gorseller/mesaj.png)
+
+**Kapatmak için** ilk açılan pencereye dön ve **Ctrl + C** tuşlarına birlikte bas. Yalnızca tarayıcı sekmesini kapatmak Bilge’yi durdurmaz.
+
+**Yarın tekrar konuşmak için** aynı klasörden Bilge’yi başlat ve yine **1** yazıp Enter’a bas. Dosyayı taşımadıysan tekrar indirmez.
+
+> Bilge bazen yanlış cevap verebilir. Önemli bilgileri başka bir kaynaktan da kontrol et. Şifrelerini veya adresini sohbete yazma.
+
+## Bir şey ters giderse
+
+- **Sohbet sayfası açılmadı.** İlk pencerede `Hazır:` yazısının yanındaki adresi kopyala. Tarayıcının adres çubuğuna yapıştırıp Enter’a bas.
+- **İndirme yarıda kaldı.** Bilge’yi aynı klasörden yeniden başlat ve aynı numarayı seç. İndirme kaldığı yerden devam eder.
+- **Bellek yetmedi.** Diğer uygulamaları kapatıp **1** ile tekrar dene.
+- **Windows güvenlik uyarısı gösterdi.** Uyarıyı atlama. Dosyanın bu projenin [sürüm sayfasından](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases/tag/v0.1.0-rc.1) geldiğini bir yetişkinle kontrol et.
+
+<details>
+<summary><strong>Ekran kartıyla çalıştırma ve diğer indirmeler</strong></summary>
+
+Güncel sürücün varsa yukarıdaki işlemci paketi yerine aşağıdakilerden birini seç. Başlatma adımları aynı.
+
+- Intel Arc, AMD veya NVIDIA: [Windows Vulkan](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases/download/v0.1.0-rc.1/Sero-Bilge-Windows-Vulkan.zip) · [Linux Vulkan](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases/download/v0.1.0-rc.1/Sero-Bilge-Linux-Vulkan.zip)
+- NVIDIA RTX 30 serisi veya daha yenisi: [Windows CUDA](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases/download/v0.1.0-rc.1/Sero-Bilge-Windows-CUDA.zip)
+
+[Donanım, elle indirme ve hata çözümleri](launcher/KULLANIM.md) · [Hugging Face model dosyaları](https://huggingface.co/Serafettin/Sero-Bilge-9B-Sohbet)
+
+</details>
+
+## Proje ve lisans
 
 [Built with Bilge — Bilge ile geliştirilmiştir](https://bilge.gov.tr/license). Derived from Bilge-9B, developed by TÜBİTAK BİLGEM. Independent work, not an official release. No affiliation or endorsement implied.
 
-[Model package](https://huggingface.co/Serafettin/Sero-Bilge-9B-Sohbet) · [Data sources and changes](CHANGES.md) · [License](LICENSE)
+[Veri kaynakları ve değişiklikler](CHANGES.md) · [Lisans](LICENSE) · [Bildirim](NOTICE) · [Marka kuralları](TRADEMARK.md)
+
+<details>
+<summary><strong>Geliştiriciler için: eğitim, ölçüm ve llama.cpp</strong></summary>
 
 Türkçe sohbet için iki aşamalı LoRA deneyinin eğitim betikleri, istem biçimi, uyumluluk yaması ve seçili ölçüm araçları. Burada ağırlık, erişim anahtarı, üçüncü taraf eğitim metni veya kullanıcı sohbet geçmişi yoktur. Deney tam bit düzeyinde tekrarlanamaz: sohbet veri revizyonları başlangıçta sabitlenmedi, sentetik üretim ve kayan nokta sonuçları değişebilir. Kod ve testler yapay zekâ ajanlarının yardımıyla hazırlanmıştır.
-
-## Hazır çalıştırma
-
-[Kurulum ve donanım seçimi](launcher/KULLANIM.md) · [Paketler](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases)
-
-Arşivi çıkarın. Windows'ta `Baslat.bat`, Linux'ta `bash baslat.sh`. Enter ile Q5_K_M seçilir. Başlatıcı yalnız seçilen GGUF'u indirir ve SHA-256 doğrulamasından sonra tarayıcıyı açar. Hesap gerekmez. CPU için 1 (Q4_K_M) ile başlayın.
 
 ## Eğitim
 
@@ -47,3 +118,5 @@ python evaluation/mmlu.py /path/to/TurkishMMLU /path/to/predictions-mmlu.jsonl
 ## llama.cpp
 
 `compat/bilge.patch` applies to ggml-org/llama.cpp `7bc939427c7bb76d770e90d944790db5bc3eabfd`. See `compat/LLAMA-LICENSE`. Model weights and model changes are governed by the Bilge Community License, not an Apache-only model license. Dataset terms are separate. This repository does not grant new rights to third-party material.
+
+</details>
