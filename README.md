@@ -2,26 +2,36 @@
 
 Bilge ile kendi bilgisayarında Türkçe sohbet edebilirsin. Hesap açmana veya kod yazmana gerek yok. İlk indirmeden sonra aynı modeli internetsiz de kullanabilirsin.
 
-**[Windows için indir](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases/download/v0.1.0-rc.1/Sero-Bilge-Windows-CPU.zip) · [Linux için indir](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases/download/v0.1.0-rc.1/Sero-Bilge-Linux-CPU.zip)**
-
 [Built with Bilge — Bilge ile geliştirilmiştir](https://bilge.gov.tr/license) · TÜBİTAK BİLGEM’in Bilge-9B modeli üzerine kurulmuş bağımsız, deneysel bir çalışmadır. Resmî TÜBİTAK sürümü değildir.
+
+## 1. Hangi sürümü indireyim?
+
+Bilge’yi **ekran kartınla (GPU)** veya **işlemcinle (CPU)** çalıştırabilirsin. Bilgisayarına uygun **tek bir paket** indir. Ekran kartını bilmiyorsan CPU’yu seç.
+
+| Bilgisayarım | Windows | Linux |
+|---|---|---|
+| NVIDIA GeForce RTX 30 serisi veya daha yeni | [CUDA indir](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases/download/v0.1.0-rc.1/Sero-Bilge-Windows-CUDA.zip) | [Vulkan indir](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases/download/v0.1.0-rc.1/Sero-Bilge-Linux-Vulkan.zip) |
+| AMD Radeon, Intel Arc veya diğer Vulkan destekli NVIDIA kartları | [Vulkan indir](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases/download/v0.1.0-rc.1/Sero-Bilge-Windows-Vulkan.zip) | [Vulkan indir](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases/download/v0.1.0-rc.1/Sero-Bilge-Linux-Vulkan.zip) |
+| Ayrı ekran kartım yok veya emin değilim | [CPU indir](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases/download/v0.1.0-rc.1/Sero-Bilge-Windows-CPU.zip) | [CPU indir](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases/download/v0.1.0-rc.1/Sero-Bilge-Linux-CPU.zip) |
+
+**Örnek:** Windows ve RTX 3060 kullanıyorsan **CUDA indir**. Linux ve Intel Arc kullanıyorsan **Vulkan indir**. Ekran kartı sürümünü seçtiysen ayrıca CPU paketine ihtiyacın yok.
+
+**Windows’ta ekran kartımın adını nasıl bulurum?** `Ctrl + Shift + Esc` tuşlarına birlikte bas. **Performans** bölümünde **GPU**’ya tıkla. İki GPU varsa ikisine de bak.
 
 ![Bilge’nin tarayıcıda açık sohbet ekranı](docs/gorseller/sohbet.png)
 
-## 1. Bilgisayarına uygun dosyayı indir
-
-Yukarıdaki iki bağlantıdan **yalnızca birine** tıkla. Windows kullanıyorsan **Windows için indir** bağlantısını seç. İnen `.zip` dosyası küçük bir başlangıç paketi. Bilge’nin kendisi 3. adımda inecek. GitHub’daki yeşil **Code** düğmesine basmana gerek yok.
+İndirdiğin `.zip` dosyası başlangıç paketidir. Bilge’nin kendisi 3. adımda inecek. GitHub’daki yeşil **Code** düğmesine basmana gerek yok.
 
 - **Başlamadan önce:** İnternet bağlantın olsun. En küçük model 5,53 GB. Bilgisayarında bundan biraz daha fazla boş yer bırak. Dosya boyutu ile çalışırken gereken bellek (RAM) farklıdır.
-- **Hangi bilgisayar?** Bu bağlantılar modern, 64 bit Intel veya AMD işlemcili (AVX2) bilgisayarlar içindir. Ayrı ekran kartı gerekmez. Telefon ve Mac için hazır paket yok.
+- **Hangi bilgisayar?** Bu bağlantılar modern, 64 bit Intel veya AMD işlemcili (AVX2) bilgisayarlar içindir. CUDA ve Vulkan için uyumlu bir ekran kartı ve güncel sürücü gerekir. Telefon ve Mac için hazır paket yok.
 
 ## 2. ZIP dosyasını aç ve Bilge’yi başlat
 
 **Windows**
 
-1. **İndirilenler** klasörünü aç. `Sero-Bilge-Windows-CPU.zip` dosyasına sağ tıkla.
+1. **İndirilenler** klasörünü aç. İndirdiğin `Sero-Bilge-Windows-` ile başlayan ZIP dosyasına sağ tıkla.
 2. **Tümünü ayıkla** → **Ayıkla** seçeneğine tıkla. Dosyayı doğrudan ZIP’in içinden çalıştırma.
-3. Açılan klasörde `Sero-Bilge-Windows-CPU` klasörüne gir. **`Baslat.bat`** dosyasına çift tıkla. Windows dosya uzantılarını gizliyorsa adı **Baslat** görünebilir.
+3. Çıkardığın klasörü aç. İçeride aynı isimli bir klasör daha varsa ona gir. **`Baslat.bat`** dosyasına çift tıkla. Windows dosya uzantılarını gizliyorsa adı **Baslat** görünebilir.
 
 **Linux**
 
@@ -55,22 +65,13 @@ Açılan pencerede **`Seçim [2]:`** yazısını bul. Klavyeden **1** yaz, sonra
 
 ## Bir şey ters giderse
 
+- **Ekran kartıyla açılmadı.** Windows’ta CUDA çalışmazsa Vulkan’ı dene. Vulkan da açılmazsa CPU paketini seç.
 - **Sohbet sayfası açılmadı.** İlk pencerede `Hazır:` yazısının yanındaki adresi kopyala. Tarayıcının adres çubuğuna yapıştırıp Enter’a bas.
 - **İndirme yarıda kaldı.** Bilge’yi aynı klasörden yeniden başlat ve aynı numarayı seç. İndirme kaldığı yerden devam eder.
 - **Bellek yetmedi.** Diğer uygulamaları kapatıp **1** ile tekrar dene.
 - **Windows güvenlik uyarısı gösterdi.** Uyarıyı atlama. Dosyanın bu projenin [sürüm sayfasından](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases/tag/v0.1.0-rc.1) geldiğini bir yetişkinle kontrol et.
 
-<details>
-<summary><strong>Ekran kartıyla çalıştırma ve diğer indirmeler</strong></summary>
-
-Güncel sürücün varsa yukarıdaki işlemci paketi yerine aşağıdakilerden birini seç. Başlatma adımları aynı.
-
-- Intel Arc, AMD veya NVIDIA: [Windows Vulkan](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases/download/v0.1.0-rc.1/Sero-Bilge-Windows-Vulkan.zip) · [Linux Vulkan](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases/download/v0.1.0-rc.1/Sero-Bilge-Linux-Vulkan.zip)
-- NVIDIA RTX 30 serisi veya daha yenisi: [Windows CUDA](https://github.com/serafettinkcktas/Sero-Bilge-9B-Sohbet/releases/download/v0.1.0-rc.1/Sero-Bilge-Windows-CUDA.zip)
-
 [Donanım, elle indirme ve hata çözümleri](launcher/KULLANIM.md) · [Hugging Face model dosyaları](https://huggingface.co/Serafettin/Sero-Bilge-9B-Sohbet)
-
-</details>
 
 ## Proje ve lisans
 
