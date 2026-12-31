@@ -4,6 +4,8 @@ Bilge ile kendi bilgisayarında Türkçe sohbet edebilirsin. Hesap açmana veya 
 
 [Built with Bilge — Bilge ile geliştirilmiştir](https://bilge.gov.tr/license) · TÜBİTAK BİLGEM’in Bilge-9B modeli üzerine kurulmuş bağımsız, deneysel bir çalışmadır. Resmî TÜBİTAK sürümü değildir.
 
+**Araç V2 ne durumda?** Bilge’nin Türkçe istekler için uygun aracı seçmesini test ediyoruz. Örneğin “Bu klasördeki dosyaları listele” dediğinde Bilge aracı seçer, bağlı uygulama dosyaları listeler. Araç V2 henüz indirilemiyor. Aşağıdaki paketler yalnızca sohbet içindir.
+
 ## 1. Hangi sürümü indireyim?
 
 Bilge’yi **ekran kartınla (GPU)** veya **işlemcinle (CPU)** çalıştırabilirsin. Bilgisayarına uygun **tek bir paket** indir. Ekran kartını bilmiyorsan CPU’yu seç.
